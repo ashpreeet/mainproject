@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlavorFleet</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#f4f6f9;
+color:#333;
+}
+
+/* NAVBAR */
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 60px;
+background:#fff;
+box-shadow:0 4px 15px rgba(0,0,0,0.05);
+position:sticky;
+top:0;
+z-index:1000;
+}
+
+.brand h1{
+color:#e63946;
+font-size:24px;
+}
+
+.brand p{
+font-size:13px;
+color:#777;
+}
+
+.nav-actions{
+display:flex;
+align-items:center;
+gap:20px;
+}
+
+.search{
+padding:8px 12px;
+border-radius:8px;
+border:1px solid #ddd;
+}
+
+.cart-btn{
+cursor:pointer;
+font-weight:500;
+}
+
+/* HERO */
+.hero{
+padding:80px 20px;
+text-align:center;
+background:linear-gradient(to right,#ffe5e5,#ffffff);
+}
+
+.hero h2{
+font-size:38px;
+margin-bottom:15px;
+}
+
+.hero p{
+color:#666;
+margin-bottom:20px;
+}
+
+.hero button{
+padding:12px 28px;
+background:#e63946;
+border:none;
+color:#fff;
+border-radius:30px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.hero button:hover{
+background:#c92a2a;
+}
+
+/* FILTERS */
+.filters{
+text-align:center;
+margin:30px 0;
+}
+
+.filters button{
+margin:5px;
+padding:8px 16px;
+border:none;
+border-radius:20px;
+background:#e63946;
+color:#fff;
+cursor:pointer;
+transition:0.3s;
+}
+
+.filters button:hover{
+background:#c92a2a;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:25px;
+padding:0 60px 60px 60px;
+}
+
+.card{
+background:#fff;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 10px 25px rgba(0,0,0,0.05);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 15px 30px rgba(0,0,0,0.1);
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+}
+
+.card-content{
+padding:15px;
+}
+
+.card-content h3{
+font-size:16px;
+margin-bottom:5px;
+}
+
+.rating{
+background:#2ecc71;
+color:#fff;
+font-size:12px;
+padding:4px 8px;
+border-radius:20px;
+display:inline-block;
+margin-bottom:8px;
+}
+
+.price{
+font-weight:600;
+margin-bottom:10px;
+}
+
+.card button{
+width:100%;
+padding:10px;
+border:none;
+background:#e63946;
+color:#fff;
+border-radius:8px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.card button:hover{
+background:#c92a2a;
+}
+
+/* CART */
+#cartSection{
+display:none;
+padding:40px 60px;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#fff;
+padding:15px;
+margin-bottom:10px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.05);
+}
+
+.cart-controls button{
+margin-left:5px;
+padding:4px 8px;
+border:none;
+background:#e63946;
+color:#fff;
+border-radius:5px;
+cursor:pointer;
+}
+
+.total{
+margin-top:20px;
+font-size:18px;
+font-weight:600;
+}
+
+.checkout-btn{
+margin-top:15px;
+padding:10px 20px;
+background:#2ecc71;
+color:#fff;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* TOAST */
+#toast{
+position:fixed;
+bottom:30px;
+right:30px;
+background:#333;
+color:#fff;
+padding:12px 20px;
+border-radius:8px;
+display:none;
+}
+
+@media(max-width:768px){
+.navbar{flex-direction:column;gap:15px;padding:20px;}
+.grid{padding:20px;}
+#cartSection{padding:20px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<div class="brand">
+<h1>FlavorFleet</h1>
+<p>FlavorFleet Kitchen • Mumbai, Maharashtra</p>
+</div>
+<div class="nav-actions">
+<input type="text" id="search" class="search" placeholder="Search food...">
+<span class="cart-btn" onclick="showCart()">Cart (<span id="cartCount">0</span>)</span>
+</div>
+</div>
+
+<div id="homeSection">
+<div class="hero">
+<h2>Premium Food Delivered To Your Door</h2>
+<p>Experience restaurant quality meals at home.</p>
+<button onclick="scrollToMenu()">Order Now</button>
+</div>
+
+<div class="filters">
+<button onclick="filterItems('All')">All</button>
+<button onclick="filterItems('Pizza')">Pizza</button>
+<button onclick="filterItems('Burger')">Burger</button>
+<button onclick="filterItems('Pasta')">Pasta</button>
+<button onclick="filterItems('Drinks')">Drinks</button>
+<button onclick="filterItems('Dessert')">Dessert</button>
+</div>
+
+<div id="menu" class="grid"></div>
+</div>
+
+<div id="cartSection">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<div class="total">Total: ₹<span id="total">0</span></div>
+<button class="checkout-btn" onclick="checkout()">Place Order</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+/* 30 FOOD ITEMS */
+const menuItems = [
+{id:1,name:"Margherita Pizza",category:"Pizza",price:299,img:"https://images.unsplash.com/photo-1601924582975-7e2d7fdd1c7f",rating:"4.8"},
+{id:2,name:"Farmhouse Pizza",category:"Pizza",price:399,img:"https://images.unsplash.com/photo-1594007654729-407eedc4be65",rating:"4.8"},
+{id:3,name:"Pepperoni Pizza",category:"Pizza",price:449,img:"https://images.unsplash.com/photo-1548365328-9f547fb0953d",rating:"4.8"},
+{id:4,name:"Veg Burger",category:"Burger",price:199,img:"https://images.unsplash.com/photo-1550547660-d9450f859349",rating:"4.8"},
+{id:5,name:"Cheese Burger",category:"Burger",price:249,img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd",rating:"4.8"},
+{id:6,name:"Chicken Burger",category:"Burger",price:279,img:"https://images.unsplash.com/photo-1606755962773-d324e2e33b5c",rating:"4.8"},
+{id:7,name:"White Sauce Pasta",category:"Pasta",price:249,img:"https://images.unsplash.com/photo-1525755662778-989d0524087e",rating:"4.8"},
+{id:8,name:"Red Sauce Pasta",category:"Pasta",price:229,img:"https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb",rating:"4.8"},
+{id:9,name:"Mac & Cheese",category:"Pasta",price:289,img:"https://images.unsplash.com/photo-1543352634-3c6d1b1d4f36",rating:"4.8"},
+{id:10,name:"Cold Drink",category:"Drinks",price:99,img:"https://images.unsplash.com/photo-1581006852262-e4307cf6283a",rating:"4.8"},
+{id:11,name:"Mango Shake",category:"Drinks",price:149,img:"https://images.unsplash.com/photo-1589307004396-7b6f9c9e9841",rating:"4.8"},
+{id:12,name:"Iced Coffee",category:"Drinks",price:159,img:"https://images.unsplash.com/photo-1498804103079-a6351b050096",rating:"4.8"},
+
+{id:14,name:"Garlic Bread",category:"Dessert",price:149,img:"https://images.unsplash.com/photo-1604908177225-d1f6b8eaa7e7",rating:"4.8"},
+{id:15,name:"Paneer Tikka",category:"Pizza",price:259,img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7",rating:"4.8"},
+{id:16,name:"Chicken Tikka",category:"Pizza",price:299,img:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398",rating:"4.8"},
+{id:17,name:"Donuts",category:"Dessert",price:139,img:"https://images.unsplash.com/photo-1551024601-bec78aea704b",rating:"4.8"},
+{id:18,name:"Ice Cream",category:"Dessert",price:169,img:"https://images.unsplash.com/photo-1563805042-7684c019e1cb",rating:"4.8"},
+{id:19,name:"Brownie",category:"Dessert",price:149,img:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c",rating:"4.8"},
+{id:20,name:"Grilled Sandwich",category:"Burger",price:159,img:"https://images.unsplash.com/photo-1528735602780-2552fd46c7af",rating:"4.8"},
+{id:21,name:"Nachos",category:"Dessert",price:179,img:"https://images.unsplash.com/photo-1586190848861-99aa4a171e90",rating:"4.8"},
+{id:22,name:"Veg Wrap",category:"Burger",price:199,img:"https://images.unsplash.com/photo-1552332386-f8dd00dc2f85",rating:"4.8"},
+{id:23,name:"Chicken Wrap",category:"Burger",price:249,img:"https://images.unsplash.com/photo-1604908177522-0400a5b63d24",rating:"4.8"},
+{id:24,name:"Spring Rolls",category:"Dessert",price:199,img:"https://images.unsplash.com/photo-1604908812835-54f35bde3c4a",rating:"4.8"},
+{id:25,name:"BBQ Pizza",category:"Pizza",price:459,img:"https://images.unsplash.com/photo-1541745537411-b8046dc6d66c",rating:"4.8"},
+{id:26,name:"Tandoori Pizza",category:"Pizza",price:499,img:"https://images.unsplash.com/photo-1513104890138-7c749659a591",rating:"4.8"},
+{id:27,name:"Lemon Soda",category:"Drinks",price:89,img:"https://images.unsplash.com/photo-1551024709-8f23befc6b7c",rating:"4.8"},
+{id:28,name:"Iced Tea",category:"Drinks",price:119,img:"https://images.unsplash.com/photo-1558642452-9d2a7deb7f62",rating:"4.8"},
+{id:29,name:"Chocolate Shake",category:"Drinks",price:169,img:"https://images.unsplash.com/photo-1572490122747-3968b75cc699",rating:"4.8"},
+{id:30,name:"Stuffed Paratha",category:"Pizza",price:189,img:"https://images.unsplash.com/photo-1601050690597-df0568f70950",rating:"4.8"}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function displayMenu(items){
+const container=document.getElementById("menu");
+container.innerHTML="";
+items.forEach(item=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${item.img}">
+<div class="card-content">
+<h3>${item.name}</h3>
+<div class="rating">⭐ ${item.rating}</div>
+<div class="price">₹${item.price}</div>
+<button onclick="addToCart(${item.id})">Add to Cart</button>
+</div>
+</div>`;
+});
+}
+
+function addToCart(id){
+const item=menuItems.find(i=>i.id===id);
+const existing=cart.find(i=>i.id===id);
+if(existing){existing.quantity++;}
+else{cart.push({...item,quantity:1});}
+updateCart();
+showToast("Item added to cart");
+}
+
+function updateCart(){
+localStorage.setItem("cart",JSON.stringify(cart));
+document.getElementById("cartCount").innerText=cart.length;
+displayCart();
+}
+
+function displayCart(){
+const container=document.getElementById("cartItems");
+container.innerHTML="";
+let total=0;
+cart.forEach(item=>{
+total+=item.price*item.quantity;
+container.innerHTML+=`
+<div class="cart-item">
+<span>${item.name} x ${item.quantity}</span>
+<div class="cart-controls">
+<button onclick="changeQty(${item.id},1)">+</button>
+<button onclick="changeQty(${item.id},-1)">-</button>
+</div>
+</div>`;
+});
+document.getElementById("total").innerText=total;
+}
+
+function changeQty(id,amount){
+const item=cart.find(i=>i.id===id);
+item.quantity+=amount;
+if(item.quantity<=0){cart=cart.filter(i=>i.id!==id);}
+updateCart();
+}
+
+function filterItems(category){
+if(category==="All"){displayMenu(menuItems);}
+else{displayMenu(menuItems.filter(i=>i.category===category));}
+}
+
+function showToast(msg){
+const toast=document.getElementById("toast");
+toast.innerText=msg;
+toast.style.display="block";
+setTimeout(()=>{toast.style.display="none";},2000);
+}
+
+function scrollToMenu(){
+window.scrollTo({top:500,behavior:"smooth"});
+}
+
+function showCart(){
+document.getElementById("homeSection").style.display="none";
+document.getElementById("cartSection").style.display="block";
+}
+
+function checkout(){
+alert("🎉 Order Placed Successfully!");
+cart=[];
+updateCart();
+showCart();
+}
+
+document.getElementById("search").addEventListener("input",function(){
+const val=this.value.toLowerCase();
+displayMenu(menuItems.filter(i=>i.name.toLowerCase().includes(val)));
+});
+
+displayMenu(menuItems);
+updateCart();
+
+</script>
+
+</body>
+</html>
